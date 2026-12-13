@@ -12,6 +12,20 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Extract Uploaded Project ZIP
+        run: |
+          ZIP_FILE=$(ls *.zip 2>/dev/null | head -n 1)
+          if [ -n "$ZIP_FILE" ]; then
+            unzip -o "$ZIP_FILE" -d temp_extract
+            SUBDIR=$(find temp_extract -mindepth 1 -maxdepth 1 -type d | head -n 1)
+            if [ $(find temp_extract -mindepth 1 -maxdepth 1 | wc -l) -eq 1 ] && [ -n "$SUBDIR" ]; then
+              cp -rf "$SUBDIR"/* .
+            else
+              cp -rf temp_extract/* .
+            fi
+            rm -rf temp_extract
+          fi
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
